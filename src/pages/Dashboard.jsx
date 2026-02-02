@@ -5,42 +5,23 @@ import { getUIComponentsFromTambo } from "../utils/tamboclient";
 
 export default function Dashboard() {
   const [activeComponents, setActiveComponents] = useState([]);
-  const [loading, setLoading] = useState(false);
 
-  const handleUserInput = async (text) => {
-    setLoading(true);
-
-    try {
-      const response = await getUIComponentsFromTambo(text);
-
-      let parsed;
-      try {
-        parsed = JSON.parse(response);
-      } catch {
-        parsed = { components: ["ProjectOverview"] };
-      }
-
-      setActiveComponents(parsed.components);
-    } catch (err) {
-      console.error(err);
-      setActiveComponents(["ProjectOverview"]);
-    }
-
-    setLoading(false);
+  const handleUserInput = (text) => {
+    const response = getUIComponentsFromTambo(text);
+    setActiveComponents(response.components);
+    console.log("SETTING COMPONENTS:", response.components);
   };
+
+  console.log("ACTIVE COMPONENTS STATE:", activeComponents);
 
   return (
     <div className="space-y-4">
       <ProjectInput onSubmit={handleUserInput} />
 
-      {loading && (
-        <div className="card animate-pulse">
-          🧠 AI is designing your interface...
-        </div>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {activeComponents.map((name) => {
+          console.log("Trying to render:", name);
+
           const Component = componentRegistry[name];
           return Component ? <Component key={name} /> : null;
         })}
